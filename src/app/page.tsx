@@ -31,7 +31,8 @@ export default async function Home() {
 
   // Short, fixed lists: eight in the scrolling Recent Posts, then six cards. Nothing is repeated.
   const recentPosts = pool.slice(0, 8);
-  const morePosts = pool.slice(8, 14);
+  // More Posts is for news and features: birthday cards stay in Recent Posts only.
+  const morePosts = pool.slice(8).filter((item) => item.contentType !== "BIRTHDAY").slice(0, 6);
 
   return (
     <main className="bg-background text-foreground">
