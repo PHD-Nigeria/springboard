@@ -15,7 +15,13 @@
     "test:home-helpers": "node scripts/test-home-helpers.mjs",
     "test:team": "node scripts/test-team.mjs",
     "test:ideas": "node scripts/test-ideas.mjs",
-    "test:media-bucket": "node scripts/test-media-bucket.mjs"
+    "test:media-bucket": "node scripts/test-media-bucket.mjs",
+    "test:edition-pdf-policy": "node scripts/test-edition-pdf-policy.mjs",
+    "test:gallery-media-policy": "node scripts/test-gallery-media-policy.mjs",
+    "test:media-replace": "node scripts/test-media-replace.mjs",
+    "test:media-upload-contract": "node scripts/test-media-upload-contract.mjs",
+    "test:private-media-warning": "node scripts/test-private-media-warning.mjs",
+    "test:media-removal-honesty": "node scripts/test-media-removal-honesty.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",
