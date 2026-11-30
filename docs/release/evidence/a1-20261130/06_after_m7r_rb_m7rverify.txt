@@ -1,0 +1,12 @@
+﻿                                             check_name                                             |             expected             |             observed             | pass 
+----------------------------------------------------------------------------------------------------+----------------------------------+----------------------------------+------
+ M7R body (normalised md5 of prosrc)                                                                | cf66436728281cca08fe7f4af63c1e92 | 84c57f13f7dbfa59fca465906644eadb | f
+ M7 unchanged: media_is_trusted_context                                                             | a32979396bab25e2f00c7839106021db | a32979396bab25e2f00c7839106021db | t
+ M7 unchanged: prevent_media_bucket_change                                                          | 5bdb153ba121a738360697721127b4e0 | 5bdb153ba121a738360697721127b4e0 | t
+ M7 unchanged: prevent_gallery_curation_by_contributor                                              | 4f8779282eecb4971367c71d8680f7c1 | 4f8779282eecb4971367c71d8680f7c1 | t
+ trigger media_enforce_contributor_scope present, enabled (O), BEFORE INSERT OR UPDATE FOR EACH ROW | O / 23                           | O / 23                           | t
+ exactly one trigger calls media_enforce_contributor_scope                                          | 1                                | 1                                | t
+ live line endings of prosrc (informational; hash is computed after normalisation)                  | n/a                              | LF only                          | t
+(7 rows)
+
+

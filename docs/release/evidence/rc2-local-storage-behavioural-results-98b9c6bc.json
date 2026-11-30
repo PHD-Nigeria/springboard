@@ -1,0 +1,390 @@
+{
+  "run": "98b9c6bc",
+  "finished": "2026-11-28T14:45:07.735Z",
+  "leftovers": [],
+  "results": [
+    {
+      "id": "A1",
+      "actor": "admin",
+      "step": "upload",
+      "outcome": "accepted",
+      "tokenIssued": true,
+      "objectCreated": true,
+      "ext": "jpg",
+      "contentType": "image/jpeg",
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "A1",
+      "actor": "admin",
+      "step": "complete (media row)",
+      "outcome": "row inserted",
+      "duplicateClaimSeen": false,
+      "layer": "database completion (media row: trigger or RLS)"
+    },
+    {
+      "id": "A2",
+      "actor": "admin",
+      "step": "upload",
+      "outcome": "accepted",
+      "tokenIssued": true,
+      "objectCreated": true,
+      "ext": "png",
+      "contentType": "image/png",
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "A2",
+      "actor": "admin",
+      "step": "complete (media row)",
+      "outcome": "row inserted",
+      "duplicateClaimSeen": false,
+      "layer": "database completion (media row: trigger or RLS)"
+    },
+    {
+      "id": "A3",
+      "actor": "admin",
+      "step": "upload",
+      "outcome": "accepted",
+      "tokenIssued": true,
+      "objectCreated": true,
+      "ext": "webp",
+      "contentType": "image/webp",
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "A3",
+      "actor": "admin",
+      "step": "complete (media row)",
+      "outcome": "row inserted",
+      "duplicateClaimSeen": false,
+      "layer": "database completion (media row: trigger or RLS)"
+    },
+    {
+      "id": "A4",
+      "actor": "admin",
+      "step": "upload",
+      "outcome": "accepted",
+      "tokenIssued": true,
+      "objectCreated": true,
+      "ext": "JPG",
+      "contentType": "image/jpeg",
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "A4",
+      "actor": "admin",
+      "step": "complete (media row)",
+      "outcome": "row rejected {\"status\":\"23514\",\"message\":\"Media must be stored as uploads/<lowercase-uuid>.<jpg|png|webp>, with the extension matching the file type.\"}",
+      "objectRemainsAfterFailedCompletion": true,
+      "layer": "database completion (media row: trigger or RLS)"
+    },
+    {
+      "id": "A4",
+      "actor": "admin",
+      "step": "baseline rollback remove",
+      "outcome": "removalConfirmed=true",
+      "objectRemainsAfterRollback": false,
+      "layer": "removal (delete policy)"
+    },
+    {
+      "id": "A5",
+      "actor": "admin",
+      "step": "upload",
+      "outcome": "accepted",
+      "tokenIssued": true,
+      "objectCreated": true,
+      "ext": "jpeg",
+      "contentType": "image/jpeg",
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "A5",
+      "actor": "admin",
+      "step": "complete (media row)",
+      "outcome": "row rejected {\"status\":\"23514\",\"message\":\"Media must be stored as uploads/<lowercase-uuid>.<jpg|png|webp>, with the extension matching the file type.\"}",
+      "objectRemainsAfterFailedCompletion": true,
+      "layer": "database completion (media row: trigger or RLS)"
+    },
+    {
+      "id": "A5",
+      "actor": "admin",
+      "step": "baseline rollback remove",
+      "outcome": "removalConfirmed=true",
+      "objectRemainsAfterRollback": false,
+      "layer": "removal (delete policy)"
+    },
+    {
+      "id": "A6",
+      "actor": "admin",
+      "step": "upload",
+      "outcome": "accepted",
+      "tokenIssued": true,
+      "objectCreated": true,
+      "ext": "PNG",
+      "contentType": "image/png",
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "A6",
+      "actor": "admin",
+      "step": "complete (media row)",
+      "outcome": "row rejected {\"status\":\"23514\",\"message\":\"Media must be stored as uploads/<lowercase-uuid>.<jpg|png|webp>, with the extension matching the file type.\"}",
+      "objectRemainsAfterFailedCompletion": true,
+      "layer": "database completion (media row: trigger or RLS)"
+    },
+    {
+      "id": "A6",
+      "actor": "admin",
+      "step": "baseline rollback remove",
+      "outcome": "removalConfirmed=true",
+      "objectRemainsAfterRollback": false,
+      "layer": "removal (delete policy)"
+    },
+    {
+      "id": "A7",
+      "actor": "admin",
+      "step": "upload",
+      "outcome": "accepted",
+      "tokenIssued": true,
+      "objectCreated": true,
+      "ext": "jpg",
+      "contentType": "image/png",
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "A7",
+      "actor": "admin",
+      "step": "complete (media row)",
+      "outcome": "row rejected {\"status\":\"23514\",\"message\":\"Media must be stored as uploads/<lowercase-uuid>.<jpg|png|webp>, with the extension matching the file type.\"}",
+      "objectRemainsAfterFailedCompletion": true,
+      "layer": "database completion (media row: trigger or RLS)"
+    },
+    {
+      "id": "A7",
+      "actor": "admin",
+      "step": "baseline rollback remove",
+      "outcome": "removalConfirmed=true",
+      "objectRemainsAfterRollback": false,
+      "layer": "removal (delete policy)"
+    },
+    {
+      "id": "A8",
+      "actor": "admin",
+      "step": "upload",
+      "outcome": "accepted",
+      "tokenIssued": true,
+      "objectCreated": true,
+      "ext": "png",
+      "contentType": "image/jpeg",
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "A8",
+      "actor": "admin",
+      "step": "complete (media row)",
+      "outcome": "row rejected {\"status\":\"23514\",\"message\":\"Media must be stored as uploads/<lowercase-uuid>.<jpg|png|webp>, with the extension matching the file type.\"}",
+      "objectRemainsAfterFailedCompletion": true,
+      "layer": "database completion (media row: trigger or RLS)"
+    },
+    {
+      "id": "A8",
+      "actor": "admin",
+      "step": "baseline rollback remove",
+      "outcome": "removalConfirmed=true",
+      "objectRemainsAfterRollback": false,
+      "layer": "removal (delete policy)"
+    },
+    {
+      "id": "A9",
+      "actor": "admin",
+      "step": "upload",
+      "outcome": "accepted",
+      "tokenIssued": true,
+      "objectCreated": true,
+      "ext": "mp4",
+      "contentType": "video/mp4",
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "A10",
+      "actor": "admin",
+      "step": "upload",
+      "outcome": "rejected {\"status\":\"415\",\"message\":\"mime type text/plain is not supported\"}",
+      "tokenIssued": true,
+      "objectCreated": false,
+      "ext": "jpg",
+      "contentType": "text/plain",
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "N1",
+      "actor": "contributor",
+      "step": "create URL public (baseline)",
+      "outcome": "denied {\"status\":\"403\",\"message\":\"new row violates row-level security policy\"}",
+      "tokenIssued": false,
+      "layer": "policy decision at signed-URL creation"
+    },
+    {
+      "id": "N2",
+      "actor": "contributor",
+      "step": "create URL private (contract name)",
+      "outcome": "token issued",
+      "tokenIssued": true,
+      "layer": "policy decision at signed-URL creation"
+    },
+    {
+      "id": "N2",
+      "actor": "contributor",
+      "step": "upload with that token",
+      "outcome": "accepted",
+      "objectCreated": true,
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "N3",
+      "actor": "contributor",
+      "step": "create URL private (old-style name)",
+      "outcome": "denied {\"status\":\"403\",\"message\":\"new row violates row-level security policy\"}",
+      "tokenIssued": false,
+      "layer": "policy decision at signed-URL creation"
+    },
+    {
+      "id": "N4",
+      "actor": "editor",
+      "step": "create URL public (baseline)",
+      "outcome": "denied {\"status\":\"403\",\"message\":\"new row violates row-level security policy\"}",
+      "tokenIssued": false,
+      "layer": "policy decision at signed-URL creation"
+    },
+    {
+      "id": "N5",
+      "actor": "editor",
+      "step": "create URL private (contract name)",
+      "outcome": "token issued",
+      "tokenIssued": true,
+      "layer": "policy decision at signed-URL creation"
+    },
+    {
+      "id": "N5",
+      "actor": "editor",
+      "step": "upload with that token",
+      "outcome": "accepted",
+      "objectCreated": true,
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "N6",
+      "actor": "editor",
+      "step": "create URL private (old-style name)",
+      "outcome": "denied {\"status\":\"403\",\"message\":\"new row violates row-level security policy\"}",
+      "tokenIssued": false,
+      "layer": "policy decision at signed-URL creation"
+    },
+    {
+      "id": "N7",
+      "actor": "viewer",
+      "step": "create URL public (baseline)",
+      "outcome": "denied {\"status\":\"403\",\"message\":\"new row violates row-level security policy\"}",
+      "tokenIssued": false,
+      "layer": "policy decision at signed-URL creation"
+    },
+    {
+      "id": "N8",
+      "actor": "viewer",
+      "step": "create URL private (contract name)",
+      "outcome": "denied {\"status\":\"403\",\"message\":\"new row violates row-level security policy\"}",
+      "tokenIssued": false,
+      "layer": "policy decision at signed-URL creation"
+    },
+    {
+      "id": "N9",
+      "actor": "viewer",
+      "step": "create URL private (old-style name)",
+      "outcome": "denied {\"status\":\"403\",\"message\":\"new row violates row-level security policy\"}",
+      "tokenIssued": false,
+      "layer": "policy decision at signed-URL creation"
+    },
+    {
+      "id": "C1",
+      "actor": "demotee(viewer)",
+      "step": "upload, token issued while admin",
+      "outcome": "accepted",
+      "tokenIssued": true,
+      "objectCreated": true,
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "C2",
+      "actor": "no session",
+      "step": "upload with admin's token",
+      "outcome": "accepted",
+      "tokenIssued": true,
+      "objectCreated": true,
+      "layer": "token or Storage rule at upload"
+    },
+    {
+      "id": "C3",
+      "actor": "no session",
+      "step": "same token a second time",
+      "outcome": "rejected {\"status\":\"409\",\"message\":\"The resource already exists\"}",
+      "layer": "n/a"
+    },
+    {
+      "id": "D1",
+      "actor": "anon",
+      "step": "GET public object URL",
+      "outcome": "HTTP 200",
+      "layer": "n/a"
+    },
+    {
+      "id": "D2",
+      "actor": "anon",
+      "step": "see public media row",
+      "outcome": "1 row(s)",
+      "layer": "n/a"
+    },
+    {
+      "id": "D3",
+      "actor": "anon",
+      "step": "GET private object via public URL",
+      "outcome": "HTTP 400",
+      "layer": "n/a"
+    },
+    {
+      "id": "D4",
+      "actor": "anon",
+      "step": "see private media row",
+      "outcome": "0 row(s)",
+      "layer": "n/a"
+    },
+    {
+      "id": "D5",
+      "actor": "contributor",
+      "step": "createSignedUrl on private object",
+      "outcome": "signed URL issued",
+      "layer": "n/a"
+    },
+    {
+      "id": "D6",
+      "actor": "viewer",
+      "step": "createSignedUrl on private object",
+      "outcome": "denied {\"status\":\"404\",\"message\":\"Object not found\"}",
+      "layer": "n/a"
+    },
+    {
+      "id": "CLEAN",
+      "actor": "admin",
+      "step": "remove 7 object(s) in media-public",
+      "outcome": "removal confirmed for all",
+      "layer": "n/a"
+    },
+    {
+      "id": "CLEAN",
+      "actor": "admin",
+      "step": "remove 3 object(s) in media-private",
+      "outcome": "removal confirmed for all",
+      "layer": "n/a"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+Id,Priority,Blocker,Action,Category,Owner,Dependencies,ClosableWithoutPreviewProduction,Status
+A1,1,B7,"Decide how the navigation commit 8e633c0 and the RC2 work form one commit; freeze the release SHA; repeat the Windows sequence on it",B decision / C people,"Release owner decides; repository maintainer performs",,Yes,BLOCKED
+A2,1,B8,"Name a person for each of eight roles (approver, executor, verifier, rollback authority, Preview owner, Production owner, service-key custodian, content owner) and record it",C people,Release owner,,Yes,BLOCKED
+A3,1,B4,"Write and approve D-15 stop-procedure text and D-16 Production verification method",B decision,Release owner,A2,Yes (decision),BLOCKED
+A4,2,B5,"Decide or defer in writing D-3, D-5 (lock_timeout), D-7/D-11, D-8, D-10, D-12, D-13, D-21, D-22, D-23, D-25",B decision,Release owner,,Yes,BLOCKED
+A5,2,B2,"Authorise and run the local rollback/reapply/final-verification rehearsal (migration-rollback-and-rerun.md section 7)",A local (needs authorisation),"Release owner authorises; executor runs; verifier checks",Local stack running,Yes,UNVERIFIED
+A6,3,B9,"Optionally rerun edition PDF and PDF-path-unique SQL tests on the genuine local Supabase stack",A local (needs authorisation),"Release owner authorises; executor runs",A5 (stack state),Yes,UNVERIFIED
+A7,3,B9,"Supply edition PDFs (title, period, cover) and decide the existing-media inventory approach (D-17)",C people,"Content owner; release owner",,Yes,BLOCKED
+A8,4,B3,"Authorise Preview stage by stage; record Preview project, migration state and env-var separation; run verification and real-account tests (RLS, uploads, signed tokens, remove() shape, createSignedUrl)",D Preview,"Release owner; Preview owner; executor; verifier","A1; A2; A3",No,BLOCKED
+A9,4,B9,"Run the duplicate pdf_path pre-check on Preview data",D Preview,Executor,A8,No,UNVERIFIED
+A10,5,B6,"Timed rehearsal of M7R apply and verify then M8 apply and verify within the four-hour window",D Preview,"Release owner; executor; verifier","A3; A2; A8",No (local timing only),UNVERIFIED
+A11,6,ALL,"Production authorisation, only after A1 to A10",C people,Release approver,"A1-A10",No,BLOCKED

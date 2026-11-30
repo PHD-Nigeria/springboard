@@ -1,0 +1,9 @@
+Id,Blocker,Action,Owner,Dependencies,ClosableWithoutPreviewProduction,OpenFindings
+"A-B2","B2","Run migration-rollback-and-rerun.md section 7 locally: M8 rollback, check the expected failing rows, M7R rollback, reapply M7R then M8, final verification.","Release owner authorises; migration executor runs; verifier checks","Local Supabase stack running","Yes",4
+"A-B3","B3","Authorise Preview stage by stage; record Preview project, migration state and env-var separation; run verification and real-account tests.","Release owner; Preview environment owner; executor; verifier","B4, B7, B8","No",4
+"A-B4","B4","Write both texts and approve them in repository documents.","Release owner","B8 (who executes)","Decision: yes. Rehearsal: needs Preview",2
+"A-B5","B5","Decide or defer each in writing.","Release owner","None","Yes",12
+"A-B6","B6","Rehearse timed M7R+M8 apply and verify on Preview; fix staffing and stop procedure.","Release owner; executor; verifier","B3, B4, B8","Partly (local timing only)",4
+"A-B7","B7","Owner decides how the nav commit and RC2 work form one commit; freeze the SHA; repeat Windows validation on it.","Release owner decides; repository maintainer performs","None","Yes",2
+"A-B8","B8","Name a person per role and record it with the approvals.","Release owner","None","Yes",8
+"A-B9","B9","Optionally rerun the edition PDF SQL tests on local Supabase (needs approval); run the duplicate pre-check on Preview; supply PDFs; schedule the inventory before any media change.","Release owner; content owner; executor","B3 for Preview checks","Partly",5

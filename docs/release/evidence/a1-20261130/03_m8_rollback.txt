@@ -1,0 +1,26 @@
+﻿BEGIN
+                                                                                                                                                              set_config                                                                                                                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ edition_pdfs_delete|DELETE|PERMISSIVE|{public}|((bucket_id = 'edition-pdfs'::text) AND is_admin())|                                                                                                                                                                                                                                  +
+ edition_pdfs_read|SELECT|PERMISSIVE|{public}|((bucket_id = 'edition-pdfs'::text) AND (is_editor_or_admin() OR (EXISTS ( SELECT 1                                                                                                                                                                                                     +
+    FROM publications p                                                                                                                                                                                                                                                                                                               +
+   WHERE ((p.pdf_path = objects.name) AND ((p.status = 'published'::content_status) OR ((p.status = 'scheduled'::content_status) AND (p.publish_at IS NOT NULL) AND (p.publish_at <= now()))))))))|                                                                                                                                   +
+ edition_pdfs_update|UPDATE|PERMISSIVE|{public}|((bucket_id = 'edition-pdfs'::text) AND is_editor_or_admin())|((bucket_id = 'edition-pdfs'::text) AND is_editor_or_admin())                                                                                                                                                           +
+ edition_pdfs_write|INSERT|PERMISSIVE|{public}||((bucket_id = 'edition-pdfs'::text) AND is_editor_or_admin())                                                                                                                                                                                                                         +
+ #bucket {"id": "edition-pdfs", "name": "edition-pdfs", "type": "STANDARD", "owner": null, "public": false, "owner_id": null, "created_at": "2026-11-27T22:29:33.057572+00:00", "updated_at": "2026-11-27T22:29:33.057572+00:00", "file_size_limit": 52428800, "allowed_mime_types": ["application/pdf"], "avif_autodetection": false}+
+ #objects 0/-
+(1 row)
+
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DROP POLICY
+CREATE POLICY
+DO
+COMMIT
+

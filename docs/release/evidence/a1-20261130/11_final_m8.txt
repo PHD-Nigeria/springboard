@@ -1,0 +1,41 @@
+﻿                           check_name                            | observed_cmd | pass 
+-----------------------------------------------------------------+--------------+------
+ media_public_write: INSERT, admin only, no path test            | INSERT       | t
+ media_public_update: UPDATE, admin only (USING and WITH CHECK)  | UPDATE       | t
+ media_public_delete: DELETE, admin only                         | DELETE       | t
+ media_private_write: INSERT, contributor+ AND path contract     | INSERT       | t
+ media_private_update: UPDATE, admin only (USING and WITH CHECK) | UPDATE       | t
+ media_public_read unchanged (SELECT on media-public)            | SELECT       | t
+ media_private_read unchanged (SELECT, contributor+)             | SELECT       | t
+ media_private_delete unchanged (DELETE, editor or admin)        | DELETE       | t
+ no other policy mentions a media bucket (extra-policy guard)    | none         | t
+ no unscoped write-capable policy outside the known set          | none         | t
+(10 rows)
+
+                                                             check_name                                                             |                                    observed                                     | pass 
+------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------+------
+ edition_pdfs: exactly the four expected policies exist                                                                             | edition_pdfs_delete, edition_pdfs_read, edition_pdfs_update, edition_pdfs_write | t
+ edition_pdfs: every policy matches its repository definition (permissive, {public}, command, bucket, role helper, no media bucket) | none (all match)                                                                | t
+(2 rows)
+
+     policyname      |  cmd   | permissive |  roles   |          definition_md5          
+---------------------+--------+------------+----------+----------------------------------
+ edition_pdfs_delete | DELETE | PERMISSIVE | {public} | 725d0b883ab45868505ba2d226c815ef
+ edition_pdfs_read   | SELECT | PERMISSIVE | {public} | a9a5aae4a1db807ed240815c0e086a91
+ edition_pdfs_update | UPDATE | PERMISSIVE | {public} | ef85f2d7466f4c2cf6cfd3468bd6f2da
+ edition_pdfs_write  | INSERT | PERMISSIVE | {public} | 2e2ef5813aa7e309effb8f807779b17d
+(4 rows)
+
+    edition_pdfs_aggregate_md5    
+----------------------------------
+ c5d966f39d36bf0e92688e3cccaa529f
+(1 row)
+
+      id       | public | file_size_limit |                   allowed_mime_types                   
+---------------+--------+-----------------+--------------------------------------------------------
+ edition-pdfs  | f      |        52428800 | {application/pdf}
+ media-private | f      |        26214400 | {image/jpeg,image/png,image/webp,video/mp4,video/webm}
+ media-public  | t      |        26214400 | {image/jpeg,image/png,image/webp,video/mp4,video/webm}
+(3 rows)
+
+
