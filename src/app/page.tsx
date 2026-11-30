@@ -1,167 +1,58 @@
-import { getRecentContent, getNewsBites, getPublicSiteSettings, getContentById, getActiveEdition, getHomeVideos, pickFeaturedVideo, getEditionGallery } from "@/lib/content/queries";
+import { getRecentContent, getNewsBites, getPublicSiteSettings, getContentById, getActiveEdition, getHomeVideos, pickFeaturedVideo } from "@/lib/content/queries";
 import { isEditorialStory } from "@/lib/content/home-helpers";
 import { NewsTicker } from "@/components/home/NewsTicker";
-import { EditionGrid } from "@/components/home/EditionGrid";
-import { PhotoBand } from "@/components/home/PhotoBand";
 import "@/components/home/home-theme.css";
+import { LeadTile, RecentPosts, NewsBitesBanner, MorePosts } from "@/components/home/AscensionHome";
 import { FeaturedVideoPanel } from "@/components/home/FeaturedVideoPanel";
-import { EditionPanel } from "@/components/home/EditionPanel";
-import { getContentTypeConfig } from "@/content-types/registry";
-import { FeaturedStory } from "@/components/editorial/FeaturedStory";
-import { NewsCard } from "@/components/editorial/NewsCard";
-import { EditorialBanner } from "@/components/editorial/EditorialBanner";
 import { TeamSection } from "@/components/home/TeamSection";
 import { getVisibleTeamMembers } from "@/lib/content/team-queries";
 
 export default async function Home() {
   const [recentAll, newsBites, settings, edition, allVideos, teamMembers] = await Promise.all([
     getRecentContent(14),
-    getNewsBites(6),
+    getNewsBites(3),
     getPublicSiteSettings(),
     getActiveEdition(),
     getHomeVideos(),
     getVisibleTeamMembers(),
   ]);
 
-  // Galleries and video-only items have their own homepage slots (the photo band, the video panel); the story lists skip them.
+  // Galleries and video-only items have their own slots; the story lists skip them.
   const recent = recentAll.filter(isEditorialStory);
-  const gallery = edition ? await getEditionGallery(edition.id) : null;
 
-  // Lead video: HR-style selection is data, not code. Once the featured-video
-  // setting exists (proposed M4, not applied) its id is passed as the third
-  // argument; until then the newest video in the active edition leads, and
-  // every other published video stays selectable. Active edition first so
-  // switching quarters never hides older videos, only re-orders them.
+  // Video first: the lead video (active edition's newest, else newest overall) with every other published video selectable.
   const lead = pickFeaturedVideo(allVideos, edition?.slug ?? null);
   const videos = lead ? [lead, ...allVideos.filter((v) => v.videoId !== lead.videoId)] : [];
 
-  // Homepage editorial configuration (§12, Phase 4F): the CMS picks WHICH
-  // story leads and WHICH people appear — FeaturedStory/ContributorCard
-  // still control HOW. An admin's pick that's since been unpublished (or
-  // was never publicly visible to begin with) resolves to null here —
-  // getContentById runs through the same RLS every public query does, so
-  // this fails closed, not open — and the recency-based fallback below
-  // covers it exactly as if nothing had ever been picked.
-  const pickedFeatured = settings.featuredContentId ? await getContentById(settings.featuredContentId) : null;
-  const featured = pickedFeatured ?? recent[0];
-  const rest = featured ? recent.filter((item) => item.id !== featured.id) : recent;
-  const editionStories = edition ? rest.filter((item) => item.publicationId === edition.id) : [];
-  const recentSidebar = (editionStories.length > 0 ? editionStories : rest).slice(0, 4);
-  // The active edition's stories, the lead first: this is the "From the <edition>" grid. Without an active edition (or
-  // without any story in it) the page keeps its classic lead-story layout.
-  const gridStories = edition
-    ? [featured, ...rest].filter((item): item is NonNullable<typeof item> => Boolean(item) && item?.publicationId === edition.id)
-    : [];
-  const showEditionGrid = Boolean(edition) && gridStories.length > 0;
-  const moreStories = rest.filter((item) => !gridStories.some((g) => g.id === item.id)).slice(0, 3);
+  // With no video the slot shows the lead story instead (the admin's pick if it is still public, else the newest).
+  const pickedFeatured = !lead && settings.featuredContentId ? await getContentById(settings.featuredContentId) : null;
+  const leadStory = lead ? null : (pickedFeatured ?? recent[0] ?? null);
+  const pool = leadStory ? recent.filter((item) => item.id !== leadStory.id) : recent;
 
+  // Short, fixed lists: eight in the scrolling Recent Posts, then six cards. Nothing is repeated.
+  const recentPosts = pool.slice(0, 8);
+  const morePosts = pool.slice(8, 14);
 
   return (
-    <main className="home-theme bg-background text-foreground">
-      {/* Every other page type (article/news/publication via Hero,
-          contributor, search) already has exactly one <h1> — the homepage
-          alone had none, since it leads with FeaturedStory's own <h2> (that
-          component is also nested repeatedly inside EditorialSection on the
-          publication page, so promoting ITS heading to h1 would create
-          duplicates there instead). A visually-hidden h1 gives screen
-          readers/SEO the missing landmark with zero visual change. */}
+    <main className="bg-background text-foreground">
       <h1 className="sr-only">{settings.siteTitle ?? "Springboard — PHD Nigeria's editorial platform"}</h1>
       <NewsTicker items={recent.slice(0, 6)} />
-      {videos.length > 0 ? (
-        <section aria-label="Featured video and latest edition" className="mx-auto max-w-6xl px-gutter pt-8 pb-section-md md:pt-10">
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-            <FeaturedVideoPanel videos={videos} />
-            {edition ? (
-              <EditionPanel edition={edition} stories={recentSidebar} />
-            ) : (
-              recentSidebar.length > 0 && (
-                <aside>
-                  <h2 className="mb-2 border-b border-border pb-4 font-body text-sm font-medium tracking-wide text-foreground-muted uppercase">Recent Stories</h2>
-                  <div className="divide-y divide-border">
-                    {recentSidebar.map((item) => (
-                      <NewsCard key={item.id} content={item} />
-                    ))}
-                  </div>
-                </aside>
-              )
-            )}
-          </div>
-        </section>
-      ) : null}
 
-      {showEditionGrid && edition ? (
-        <>
-          <EditionGrid edition={edition} stories={gridStories} />
-          {gallery && <PhotoBand edition={edition} gallery={gallery} />}
-        </>
-      ) : featured ? (
-        <section className="mx-auto max-w-6xl px-gutter pt-10 pb-section-lg md:pt-12">
-          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1fr_360px]">
-            <FeaturedStory content={featured} />
-
-            {videos.length === 0 && recentSidebar.length > 0 && (
-              <aside>
-                <h2 className="mb-2 border-b border-border pb-4 font-body text-sm font-medium tracking-wide text-foreground-muted uppercase">
-                  Recent Stories
-                </h2>
-                <div className="divide-y divide-border">
-                  {recentSidebar.map((item) => (
-                    <NewsCard key={item.id} content={item} />
-                  ))}
-                </div>
-              </aside>
-            )}
+      {videos.length > 0 || leadStory ? (
+        <section aria-label="Featured and recent" className="mx-auto max-w-6xl px-gutter pt-8 pb-section-md md:pt-10">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            {videos.length > 0 ? <FeaturedVideoPanel videos={videos} /> : leadStory ? <LeadTile content={leadStory} /> : null}
+            <RecentPosts stories={recentPosts} />
           </div>
         </section>
       ) : (
         <section className="mx-auto max-w-6xl px-gutter py-section-lg text-center">
-          <p className="font-body text-sm text-foreground-muted">
-            No published content yet — this page is fully data-driven and will populate automatically once
-            Supabase has published content.
-          </p>
+          <p className="font-body text-sm text-foreground-muted">No published content yet.</p>
         </section>
       )}
 
-      <EditorialBanner
-        eyebrow="Springboard"
-        title={settings.bannerTitle ?? "Where PHD Nigeria’s people, ideas, and culture come together."}
-        description={settings.bannerDescription ?? "A space for the stories, insights, and voices that shape how we work."}
-      />
-
-      {moreStories.length > 0 && (
-        <section id="more-stories" className="mx-auto max-w-6xl px-gutter py-section-md">
-          <h2 className="mb-10 border-b border-border pb-4 font-body text-sm font-medium tracking-wide text-foreground-muted uppercase">
-            More Stories
-          </h2>
-          <div className="grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-3">
-            {moreStories.map((item) => {
-              const { Card } = getContentTypeConfig(item.contentType);
-              return <Card key={item.id} content={item} />;
-            })}
-          </div>
-        </section>
-      )}
-
-      {newsBites.length > 0 && (
-        <section id="news-bites" className="mx-auto max-w-6xl px-gutter py-section-md">
-          <h2 className="mb-2 border-b border-border pb-4 font-body text-sm font-medium tracking-wide text-foreground-muted uppercase">
-            News Bites
-          </h2>
-          <div className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
-            <div className="divide-y divide-border md:border-r md:border-border md:pr-10">
-              {newsBites.slice(0, 3).map((item) => (
-                <NewsCard key={item.id} content={item} />
-              ))}
-            </div>
-            <div className="divide-y divide-border md:pl-10">
-              {newsBites.slice(3, 6).map((item) => (
-                <NewsCard key={item.id} content={item} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
+      <NewsBitesBanner bites={newsBites} />
+      <MorePosts stories={morePosts} />
       <TeamSection members={teamMembers} />
     </main>
   );
