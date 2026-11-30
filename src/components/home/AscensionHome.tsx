@@ -102,7 +102,7 @@ export function MorePosts({ stories }: { stories: Content[] }) {
     <section aria-labelledby="more-posts-title" className="mx-auto max-w-6xl px-gutter py-section-md">
       <div className="mb-6 flex items-baseline justify-between gap-4">
         <h2 id="more-posts-title" className="font-body text-sm font-medium tracking-[0.2em] text-foreground uppercase">More Posts</h2>
-        <Link href="/archive" className="font-body text-sm font-medium text-secondary-400 hover:underline">All stories: newest first →</Link>
+        <Link href="/archive" className="font-body text-sm font-medium text-secondary-400 hover:underline">Archive: older editions →</Link>
       </div>
       <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
         {stories.map((item) => (
