@@ -88,6 +88,7 @@ export function MediaPicker({ selected, onSelect, onClear }: MediaPickerProps) {
     startTransition(async () => {
       const result = await uploadMediaDirect(file, {
         altText,
+        // Only an administrator's preference: the server uses the private bucket for contributors and editors (D-3 open).
         bucket: "public",
         onStageChange: setUploadStage,
       });

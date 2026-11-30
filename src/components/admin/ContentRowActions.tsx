@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { setContentStatusAction, deleteContentAction } from "@/lib/admin/content-actions";
+import type { PrivateMediaWarning } from "@/lib/admin/private-media-warning";
 import { AdminButton } from "@/components/admin/ui";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 
@@ -50,13 +51,20 @@ export function ContentRowActions({
   const [isPending, startTransition] = useTransition();
   const [confirm, setConfirm] = useState<Pending | null>(null);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  // D-19: publishing a story that uses still-private media asks for an explicit acknowledgement first (never blocks).
+  const [privateWarning, setPrivateWarning] = useState<{ next: StatusTarget; successText: string; warning: PrivateMediaWarning } | null>(null);
   const router = useRouter();
 
-  function runStatus(next: StatusTarget, successText: string) {
+  function runStatus(next: StatusTarget, successText: string, acknowledgedPrivateMediaToken?: string) {
     setMessage(null);
+    setPrivateWarning(null);
     startTransition(async () => {
-      const result = await setContentStatusAction(id, next);
+      const result = await setContentStatusAction(id, next, acknowledgedPrivateMediaToken);
       setConfirm(null);
+      if (result?.privateMediaWarning) {
+        setPrivateWarning({ next, successText, warning: result.privateMediaWarning });
+        return;
+      }
       if (result?.error) {
         setMessage({ tone: "error", text: result.error });
         return;
@@ -221,6 +229,27 @@ export function ContentRowActions({
         <p id={`blocked-${id}`} className="mt-1 font-body text-xs text-foreground-muted">
           {publishBlockedReason}
         </p>
+      )}
+      {privateWarning && (
+        <div className="mt-2 border border-border-strong bg-surface-raised p-3 font-body text-xs text-foreground" role="status">
+          <p className="font-semibold">This story uses images that are still private.</p>
+          <p className="mt-1">Readers will not see them until an administrator promotes them. Nothing was published yet.</p>
+          <ul className="mt-1 list-inside list-disc">
+            {privateWarning.warning.items.map((item) => (
+              <li key={item.id}>
+                {item.label}: {item.filename || "untitled image"}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <AdminButton variant="secondary" disabled={isPending} onClick={() => runStatus(privateWarning.next, privateWarning.successText, privateWarning.warning.token)}>
+              I understand — publish anyway
+            </AdminButton>
+            <AdminButton variant="secondary" disabled={isPending} onClick={() => setPrivateWarning(null)}>
+              Go back
+            </AdminButton>
+          </div>
+        </div>
       )}
       <div aria-live="polite" className="min-h-0">
         {message && (

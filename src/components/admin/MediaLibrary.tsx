@@ -17,7 +17,7 @@ import {
 } from "@/lib/admin/media-actions";
 import { uploadMediaDirect, isRetryableMediaUploadError, type MediaUploadStage } from "@/lib/admin/media-upload-client";
 import type { AdminMediaRow } from "@/lib/admin/queries";
-import { NO_EDITION_TOKEN } from "@/lib/admin/media-constants";
+import { NO_EDITION_TOKEN, REPLACE_PUBLIC_ADMIN_ONLY_MESSAGE } from "@/lib/admin/media-constants";
 import type { AdminSession } from "@/lib/auth/session";
 import { AdminButton, AdminInput, AdminLabel, AdminNotice, AdminSelect, AdminEmptyState } from "@/components/admin/ui";
 
@@ -213,6 +213,8 @@ export function MediaLibrary({ initialMedia, editionUsage, editions, role }: Med
       const result = await uploadMediaDirect(file instanceof File ? file : null, {
         altText,
         caption,
+        // Only an administrator's preference: the server always uses the private bucket for contributors and editors.
+        // The administrator's default is open owner decision D-3 (unchanged here).
         bucket: "public",
         onStageChange: setUploadStage,
       });
@@ -223,7 +225,13 @@ export function MediaLibrary({ initialMedia, editionUsage, editions, role }: Med
       }
       if (result.media) {
         setMedia((prev) => [result.media!, ...prev]);
-        setNotice({ tone: "success", text: "Uploaded. The photograph is public and now appears in the Gallery. An editor or administrator can hide it from the Gallery details." });
+        setNotice({
+          tone: "success",
+          text:
+            result.media.bucket === "public"
+              ? "Uploaded. The photograph is public and now appears in the Gallery. An editor or administrator can hide it from the Gallery details."
+              : "Uploaded as a private image. It is not on the public site or in the Gallery until an administrator promotes it.",
+        });
         setDuplicates([]);
         setAllowDuplicate(false);
         if (fileInputRef.current) fileInputRef.current.value = "";
@@ -659,7 +667,7 @@ function MediaDetailDialog({
 
         {item.bucket === "private" && (
           <div className="flex flex-wrap items-center justify-between gap-3 border border-border-strong bg-surface-raised px-3 py-2">
-            <p className="font-body text-xs text-foreground">Private (an older upload). Not on the public site or in the Gallery until an administrator promotes it.</p>
+            <p className="font-body text-xs text-foreground">Private. Not on the public site or in the Gallery until an administrator promotes it.</p>
             {isAdmin ? (
               <AdminButton type="button" variant="secondary" disabled={pending} onClick={onPromote}>
                 {pending ? "Promoting…" : "Promote to public"}
@@ -701,15 +709,19 @@ function MediaDetailDialog({
             <AdminInput id="media-caption" value={caption} onChange={(e) => setCaption(e.target.value)} />
           </div>
           {item.mime_type?.startsWith("image/") && <GalleryMetaFields mediaId={item.id} isPublic={item.bucket === "public"} canCurate={role === "editor" || role === "admin"} />}
-          <form action={(formData) => onReplace(formData)} className="flex flex-wrap items-end gap-2">
-            <div>
-              <AdminLabel htmlFor="media-replace">Replace the file (keeps every place it is used)</AdminLabel>
-              <input id="media-replace" type="file" name="file" accept="image/jpeg,image/png,image/webp" required className="font-body text-xs text-foreground" />
-            </div>
-            <AdminButton type="submit" variant="secondary" disabled={pending}>
-              {pending ? "Replacing…" : "Replace"}
-            </AdminButton>
-          </form>
+          {item.bucket === "public" && !isAdmin ? (
+            <p className="font-body text-xs text-foreground-muted">{REPLACE_PUBLIC_ADMIN_ONLY_MESSAGE}</p>
+          ) : (
+            <form action={(formData) => onReplace(formData)} className="flex flex-wrap items-end gap-2">
+              <div>
+                <AdminLabel htmlFor="media-replace">Replace the file (keeps every place it is used)</AdminLabel>
+                <input id="media-replace" type="file" name="file" accept="image/jpeg,image/png,image/webp" required className="font-body text-xs text-foreground" />
+              </div>
+              <AdminButton type="submit" variant="secondary" disabled={pending}>
+                {pending ? "Replacing…" : "Replace"}
+              </AdminButton>
+            </form>
+          )}
         </div>
 
         {confirmingDelete && (

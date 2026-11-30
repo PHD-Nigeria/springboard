@@ -17,7 +17,7 @@ export default async function BatchImportPage() {
     <div>
       <AdminPageHeader
         title="Batch image import (temporary)"
-        description="Upload a folder of images to the Media Library. Everything uploads as private — nothing is public until an administrator promotes each image."
+        description="Upload a folder of images to the Media Library. Photographs uploaded here are public and appear in the Gallery automatically (administrator uploads count as publication approval)."
       />
       <MediaBatchImport />
     </div>

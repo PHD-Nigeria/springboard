@@ -8,12 +8,24 @@ import { logAuditEvent } from "@/lib/admin/audit";
 import { normalizeVideoBlocks } from "@/lib/video/normalize-video-blocks";
 import type { Database } from "@/lib/supabase/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  buildPrivateMediaWarning,
+  PRIVATE_MEDIA_CHECK_FAILED_MESSAGE,
+  isAcknowledged,
+  needsPrivateMediaAcknowledgement,
+  type PrivateMediaWarning,
+} from "@/lib/admin/private-media-warning";
 
 type ContentUpdate = Database["public"]["Tables"]["content"]["Update"];
 
 export interface ContentFormState {
   error: string | null;
   contentId?: string;
+  /**
+   * D-19: set (with error null) when the action did NOT run because the content references private media and the caller has
+   * not acknowledged it yet. Resubmit the same form with `acknowledge_private_media` set to `token` to proceed.
+   */
+  privateMediaWarning?: PrivateMediaWarning;
 }
 
 export interface ContentPickerRow {
@@ -166,6 +178,18 @@ export async function saveContentAction(_prevState: ContentFormState, formData: 
     return { error: "Choose a publish date and time to schedule this." };
   }
 
+  // D-19: publishing, scheduling, or saving already-live content that references PRIVATE media needs an explicit
+  // acknowledgement (a warning, never a block: nothing is refused). The check runs before anything is written, so an
+  // unacknowledged attempt changes nothing and the editor simply confirms and resubmits the same form.
+  if (needsPrivateMediaAcknowledgement(intent, currentStatus)) {
+    const check = await buildPrivateMediaWarning(supabase, coverMediaId, bodyDocument);
+    // The lookup could not be completed: do not fail open and do not honour any acknowledgement (it cannot be verified).
+    if (!check.ok) return { error: PRIVATE_MEDIA_CHECK_FAILED_MESSAGE };
+    if (check.warning && !isAcknowledged(check.warning.items, nullableString(formData, "acknowledge_private_media"))) {
+      return { error: null, privateMediaWarning: check.warning };
+    }
+  }
+
   const record = {
     title,
     slug,
@@ -300,7 +324,12 @@ async function applyStatusTransition(
 }
 
 /** Standalone status-only transition, used by the content list's row actions (no full form there). */
-export async function setContentStatusAction(contentId: string, status: "published" | "draft" | "archived") {
+export async function setContentStatusAction(
+  contentId: string,
+  status: "published" | "draft" | "archived",
+  /** D-19: the token from a previous `privateMediaWarning`, acknowledging exactly the private media the story references. */
+  acknowledgedPrivateMediaToken?: string
+): Promise<{ error: string | null; privateMediaWarning?: PrivateMediaWarning }> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -326,6 +355,21 @@ export async function setContentStatusAction(contentId: string, status: "publish
     }
     if (!before.publication_id) {
       return { error: "This story is not linked to an edition. Open it in the editor and choose an edition before publishing." };
+    }
+  }
+
+  // D-19: publishing a story that references PRIVATE media needs an explicit acknowledgement (a warning, never a block).
+  // Cover images are not selected above; they are read here so the same check covers them.
+  if (status === "published" && before) {
+    const { data: cover, error: coverError } = await supabase.from("content").select("cover_media_id").eq("id", contentId).maybeSingle();
+    if (coverError) {
+      console.error("setContentStatusAction: cover lookup failed (private-media check not completed):", coverError.message);
+      return { error: PRIVATE_MEDIA_CHECK_FAILED_MESSAGE };
+    }
+    const check = await buildPrivateMediaWarning(supabase, cover?.cover_media_id ?? null, before.body);
+    if (!check.ok) return { error: PRIVATE_MEDIA_CHECK_FAILED_MESSAGE };
+    if (check.warning && !isAcknowledged(check.warning.items, acknowledgedPrivateMediaToken)) {
+      return { error: null, privateMediaWarning: check.warning };
     }
   }
 

@@ -32,7 +32,7 @@ export type MediaUploadStage = "preparing" | "uploading" | "saving";
 export interface MediaUploadOptions {
   altText?: string;
   caption?: string;
-  /** Ignored by the server: images always go to the public bucket (and so the Gallery); see bucketForMimeType. */
+  /** A preference honoured by the server only for administrators; contributors and editors always upload to the private bucket (see bucketForUpload). */
   bucket?: "public" | "private";
   onStageChange?: (stage: MediaUploadStage) => void;
 }

@@ -174,12 +174,15 @@ export function ContentForm({
   const [leaveHref, setLeaveHref] = useState<string | null>(null);
   const [seenState, setSeenState] = useState(state);
   const [feedback, setFeedback] = useState<{ intent: Intent; time: string } | null>(null);
+  // The server result whose private-media warning the editor has dismissed (so it can be hidden without a new submission).
+  const [dismissedWarningFor, setDismissedWarningFor] = useState<ContentFormState | null>(null);
 
   // Adjusting state while rendering (React's documented pattern) when a new server result arrives:
   // success clears the unsaved flag and shows the success message; failure shows state.error and keeps everything dirty.
   if (state !== seenState) {
     setSeenState(state);
-    if (!state.error && submitted) {
+    // A private-media warning (D-19) means nothing was saved yet: it is neither a success nor an error.
+    if (!state.error && !state.privateMediaWarning && submitted) {
       setSavedAt(submitted.changes);
       setFeedback({ intent: submitted.intent, time: submitted.time });
     } else {
@@ -248,12 +251,14 @@ export function ContentForm({
    * typed and still shows `state.error`. The browser's own required/pattern validation still runs first, and the
    * server action and its checks are unchanged.
    */
-  function send(intent: Intent) {
+  function send(intent: Intent, acknowledgePrivateMedia?: string) {
     const form = formRef.current;
     if (!form || pending) return;
     if (!form.reportValidity()) return;
     const formData = new FormData(form);
     formData.set("intent", intent);
+    // D-19: the token of the private-media warning the editor just acknowledged (server compares it with what is referenced now).
+    if (acknowledgePrivateMedia) formData.set("acknowledge_private_media", acknowledgePrivateMedia);
     setSubmitted({ intent, changes, time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) });
     startTransition(() => formAction(formData));
   }
@@ -300,6 +305,30 @@ export function ContentForm({
       {/* ------------------------------------------------------------ writing area */}
       <div className="min-w-0 space-y-5">
         {state.error && !pending && <AdminNotice tone="error">{state.error}</AdminNotice>}
+        {state.privateMediaWarning && !pending && submitted && dismissedWarningFor !== state && (
+          <AdminNotice tone="info">
+            <p className="font-semibold">This content uses images that are still private.</p>
+            <p className="mt-1">
+              Readers will not see these images until an administrator promotes them. Nothing was saved yet. You can continue anyway, or go back and ask an
+              administrator to promote them first.
+            </p>
+            <ul className="mt-2 list-inside list-disc">
+              {state.privateMediaWarning.items.map((item) => (
+                <li key={item.id}>
+                  {item.label}: {item.filename || "untitled image"}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <AdminButton type="button" variant="secondary" disabled={pending} onClick={() => send(submitted.intent, state.privateMediaWarning?.token)}>
+                I understand — continue
+              </AdminButton>
+              <AdminButton type="button" variant="secondary" disabled={pending} onClick={() => setDismissedWarningFor(state)}>
+                Go back
+              </AdminButton>
+            </div>
+          </AdminNotice>
+        )}
         {feedback && !state.error && !pending && (
           <AdminNotice tone="success">
             {SUCCESS_TEXT[feedback.intent]} <span className="text-foreground-muted">({feedback.time})</span>

@@ -240,6 +240,7 @@ export function MediaBatchImport() {
 
       const result = await uploadMediaDirect(item.file, {
         altText: itemsRef.current.find((candidate) => candidate.key === item.key)?.altText ?? item.altText,
+        // Administrator preference (this page is admin-only); the default is open owner decision D-3, unchanged here.
         bucket: "public",
         onStageChange: (stage) => patch(item.key, { stage }),
       });

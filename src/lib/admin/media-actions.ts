@@ -6,7 +6,20 @@ import { getAdminSession } from "@/lib/auth/session";
 import { getPublicUrl, STORAGE_BUCKETS } from "@/lib/storage/buckets";
 import { listMedia, type AdminMediaRow } from "@/lib/admin/queries";
 import { logAuditEvent } from "@/lib/admin/audit";
-import { MAX_FILE_SIZE_BYTES, bucketForMimeType, isAllowedMimeType, MEDIA_UPLOAD_ERRORS } from "@/lib/admin/media-constants";
+import {
+  MAX_FILE_SIZE_BYTES,
+  bucketForUpload,
+  canReplaceMedia,
+  extensionForMimeType,
+  isAllowedMimeType,
+  isMediaUploaderRole,
+  MEDIA_UPLOAD_ERRORS,
+  pathMatchesMimeType,
+  removalConfirmed,
+  replaceRefusalMessage,
+  UPLOADED_COPY_REMAINS_NOTE,
+  withFileRemains,
+} from "@/lib/admin/media-constants";
 
 const MEDIA_ROW_SELECT = "id, bucket, storage_path, original_filename, alt_text, caption, mime_type, width, height, file_size_bytes, created_at";
 
@@ -45,7 +58,11 @@ export interface CreateMediaUploadUrlInput {
   filename: string;
   mimeType: string;
   fileSize: number;
-  bucket: "public" | "private";
+  /**
+   * A preference, honoured ONLY for administrators (who may upload straight to public). For contributors and editors the
+   * server ignores it and always uses the private bucket (see bucketForUpload).
+   */
+  bucket?: "public" | "private";
 }
 
 export interface CreateMediaUploadUrlResult {
@@ -67,9 +84,15 @@ export interface CreateMediaUploadUrlResult {
  *
  * `createSignedUploadUrl` requires exactly the `insert` permission on
  * `storage.objects` per the Supabase SDK's own documented contract — i.e.
- * this call is gated by the *existing* media_private_write/media_public_write
- * RLS policies (20260812011200_storage_buckets.sql), unchanged. A viewer or
- * signed-out caller is refused here and never receives a token.
+ * this call is gated by the media_private_write/media_public_write Storage
+ * policies (20260812011200_storage_buckets.sql; admin-only public INSERT and
+ * the private path contract arrive with M8). A viewer or signed-out caller is
+ * refused here and never receives a token. Independently of those policies,
+ * this action refuses any caller who is not signed-in staff, and decides the
+ * bucket from the caller's ROLE: contributors and editors get a private
+ * path only; only an administrator may be issued a public one. The object
+ * path is `uploads/<lowercase-uuid>.<jpg|png|webp>`, the extension derived
+ * from the validated MIME type, never from the filename.
  *
  * The size/MIME checks here are defense-in-depth against a client that
  * skipped its own pre-check or is lying — the real, unbypassable ceiling is
@@ -84,6 +107,9 @@ export async function createMediaUploadUrlAction(input: CreateMediaUploadUrlInpu
   } = await supabase.auth.getUser();
   if (!user) return { error: MEDIA_UPLOAD_ERRORS.SESSION_EXPIRED_BEFORE_UPLOAD };
 
+  const session = await getAdminSession();
+  if (!session || !isMediaUploaderRole(session.role)) return { error: MEDIA_UPLOAD_ERRORS.PERMISSION_DENIED };
+
   if (!input.filename || input.fileSize <= 0) {
     return { error: MEDIA_UPLOAD_ERRORS.NO_FILE };
   }
@@ -94,10 +120,10 @@ export async function createMediaUploadUrlAction(input: CreateMediaUploadUrlInpu
     return { error: MEDIA_UPLOAD_ERRORS.FILE_TOO_LARGE };
   }
 
-  const bucket = bucketForMimeType(input.mimeType);
+  const bucket = bucketForUpload(session.role, input.bucket);
   const bucketId = bucket === "public" ? "media-public" : "media-private";
-  const extension = input.filename.split(".").pop() || "bin";
-  const storagePath = `uploads/${crypto.randomUUID()}.${extension}`;
+  // crypto.randomUUID() is always canonical lowercase; the extension comes from the validated MIME type (no "bin" fallback).
+  const storagePath = `uploads/${crypto.randomUUID()}.${extensionForMimeType(input.mimeType)}`;
 
   const { data, error } = await supabase.storage.from(bucketId).createSignedUploadUrl(storagePath);
   if (error) {
@@ -110,7 +136,8 @@ export async function createMediaUploadUrlAction(input: CreateMediaUploadUrlInpu
 
 export interface CompleteMediaUploadInput {
   path: string;
-  bucket: "public" | "private";
+  /** A preference honoured only for administrators (see CreateMediaUploadUrlInput.bucket); for everyone else the server uses private. */
+  bucket?: "public" | "private";
   originalFilename: string;
   mimeType: string;
   fileSize: number;
@@ -151,6 +178,9 @@ export async function completeMediaUploadAction(input: CompleteMediaUploadInput)
     return { error: MEDIA_UPLOAD_ERRORS.SESSION_EXPIRED_BEFORE_SAVE };
   }
 
+  const session = await getAdminSession();
+  if (!session || !isMediaUploaderRole(session.role)) return { error: MEDIA_UPLOAD_ERRORS.PERMISSION_DENIED };
+
   if (!isAllowedMimeType(input.mimeType)) {
     return { error: MEDIA_UPLOAD_ERRORS.UNSUPPORTED_TYPE };
   }
@@ -158,14 +188,16 @@ export async function completeMediaUploadAction(input: CompleteMediaUploadInput)
     return { error: MEDIA_UPLOAD_ERRORS.FILE_TOO_LARGE };
   }
   // Storage paths are always this action's/createMediaUploadUrlAction's own
-  // `uploads/<uuid>.<ext>` convention — anything else was never legitimately
-  // issued by this app.
-  if (!/^uploads\/[0-9a-fA-F-]{36}\.[A-Za-z0-9]+$/.test(input.path)) {
+  // `uploads/<lowercase-uuid>.<jpg|png|webp>` convention, and the extension
+  // must be the one the (validated) MIME type maps to — anything else was
+  // never legitimately issued by this app.
+  if (!pathMatchesMimeType(input.path, input.mimeType)) {
     return { error: MEDIA_UPLOAD_ERRORS.INVALID_REFERENCE };
   }
 
-  // The server decides the bucket from the file type (images are public, so they join the Gallery); the client's value is ignored.
-  const bucket = bucketForMimeType(input.mimeType);
+  // The server decides the bucket from the caller's role (contributors and editors: private; administrators: their
+  // choice); the client's value is only a preference an administrator may express.
+  const bucket = bucketForUpload(session.role, input.bucket);
   const bucketId = bucket === "public" ? "media-public" : "media-private";
   const folder = input.path.includes("/") ? input.path.split("/").slice(0, -1).join("/") : undefined;
   const filenamePart = input.path.split("/").pop() ?? input.path;
@@ -182,6 +214,8 @@ export async function completeMediaUploadAction(input: CompleteMediaUploadInput)
   const { data: alreadyClaimed, error: claimCheckError } = await supabase
     .from("media")
     .select("id")
+    // Bucket-aware: the unique index is (bucket, storage_path), so the same path in the OTHER bucket is not a duplicate.
+    .eq("bucket", bucket)
     .eq("storage_path", input.path)
     .maybeSingle();
   if (claimCheckError) {
@@ -212,15 +246,14 @@ export async function completeMediaUploadAction(input: CompleteMediaUploadInput)
     .single();
 
   if (insertError) {
-    // Roll back the orphaned upload rather than leaving an unreferenced file
-    // — same behavior uploadMediaAction always had for this exact case. The
-    // rollback happens regardless of which message describeUploadError
-    // picks — SAVE_FAILED's wording ("the file was uploaded, but...") stays
-    // accurate even though this line makes that true only briefly: it was
-    // genuinely in Storage the moment this insert failed.
-    await supabase.storage.from(bucketId).remove([input.path]);
-    console.error("completeMediaUploadAction: insert failed:", insertError.message);
-    return { error: describeUploadError(insertError.message, MEDIA_UPLOAD_ERRORS.SAVE_FAILED) };
+    // Try to roll back the orphaned upload. Contributors have NO Storage delete policy (deliberately), so for them
+    // remove() succeeds with an empty list instead of an error; only report cleanup if the object is in the returned
+    // list. Otherwise say so honestly: the object may remain until the scheduled cleanup removes unsaved uploads.
+    const { data: removed, error: removeError } = await supabase.storage.from(bucketId).remove([input.path]);
+    const cleaned = removalConfirmed(removed, removeError, input.path);
+    console.error("completeMediaUploadAction: insert failed:", insertError.message, cleaned ? "(upload removed)" : "(upload NOT removed; left for scheduled cleanup)");
+    const message = describeUploadError(insertError.message, MEDIA_UPLOAD_ERRORS.SAVE_FAILED);
+    return { error: cleaned ? message : withFileRemains(message) };
   }
 
   await logAuditEvent(supabase, {
@@ -587,6 +620,11 @@ export async function promoteMediaAction(id: string): Promise<MediaActionResult>
  * Replacement never changes public/private status — a public item replaced
  * stays public, a private item replaced stays private; promotion is a
  * separate, explicit step.
+ *
+ * Who may replace (owner decisions Option A, D1 — see canReplaceMedia): a PUBLIC
+ * item only an administrator; a PRIVATE item an administrator or editor, or the
+ * contributor who uploaded it. The new object always gets a contract path
+ * (`uploads/<lowercase-uuid>.<jpg|png|webp>`, extension from the MIME type).
  */
 export async function replaceMediaAction(id: string, formData: FormData): Promise<MediaActionResult> {
   const supabase = await createClient();
@@ -602,15 +640,20 @@ export async function replaceMediaAction(id: string, formData: FormData): Promis
 
   const { data: existing, error: fetchError } = await supabase
     .from("media")
-    .select(MEDIA_ROW_SELECT)
+    .select(`${MEDIA_ROW_SELECT}, uploaded_by` as const)
     .eq("id", id)
     .maybeSingle();
   if (fetchError) return { error: describeError(fetchError.message) };
   if (!existing) return { error: "That media item no longer exists." };
 
+  // Ownership is checked before anything is uploaded: a contributor may replace only files they uploaded (editors and
+  // admins any file). The database enforces the same rule; refusing here means a predictable refusal never leaves an
+  // uploaded object behind, which matters because a contributor cannot delete Storage objects to clean one up.
+  const session = await getAdminSession();
+  if (!session || !canReplaceMedia(session.role, user.id, existing.uploaded_by, existing.bucket)) return { error: replaceRefusalMessage(existing.bucket) };
+
   const bucketId = existing.bucket === "public" ? STORAGE_BUCKETS.public : STORAGE_BUCKETS.private;
-  const extension = file.name.split(".").pop() || "bin";
-  const newStoragePath = `uploads/${crypto.randomUUID()}.${extension}`;
+  const newStoragePath = `uploads/${crypto.randomUUID()}.${extensionForMimeType(file.type)}`;
 
   const { error: uploadError } = await supabase.storage.from(bucketId).upload(newStoragePath, file, {
     contentType: file.type,
@@ -632,8 +675,12 @@ export async function replaceMediaAction(id: string, formData: FormData): Promis
     .select(MEDIA_ROW_SELECT)
     .single();
   if (updateError || !updated) {
-    await supabase.storage.from(bucketId).remove([newStoragePath]);
-    return { error: "You don't have permission to replace this — it may not be editable in your role." };
+    const { data: removedNew, error: removeNewError } = await supabase.storage.from(bucketId).remove([newStoragePath]);
+    const cleanedNew = removalConfirmed(removedNew, removeNewError, newStoragePath);
+    if (!cleanedNew) console.error("replaceMediaAction: update failed and the new upload was NOT removed:", newStoragePath);
+    return {
+      error: "You don't have permission to replace this — it may not be editable in your role." + (cleanedNew ? "" : UPLOADED_COPY_REMAINS_NOTE),
+    };
   }
 
   // Best-effort: the new object is already live and referenced, so a failure
