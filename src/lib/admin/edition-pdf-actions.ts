@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getAdminSession } from "@/lib/auth/session";
 import { logAuditEvent } from "@/lib/admin/audit";
 import { EDITION_PDF_BUCKET } from "@/lib/storage/buckets";
+import { MAX_EDITION_PDF_BYTES } from "@/lib/admin/edition-pdf-constants";
 
-const MAX_EDITION_PDF_BYTES = 50 * 1024 * 1024;
 
 export interface EditionPdfResult {
   error: string | null;

@@ -41,7 +41,7 @@ export default async function Home() {
       <NewsTicker items={stories.slice(0, 4)} />
 
       {videos.length > 0 || leadStory ? (
-        <section aria-label="Featured and recent" className="mx-auto max-w-6xl px-gutter pt-8 pb-section-md md:pt-10">
+        <section aria-label="Featured and recent" className="mx-auto max-w-6xl px-gutter pt-8 pb-6 md:pt-10">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             {videos.length > 0 ? <FeaturedVideoPanel videos={videos} /> : leadStory ? <LeadTile content={leadStory} /> : null}
             <RecentPosts stories={recentPosts} />

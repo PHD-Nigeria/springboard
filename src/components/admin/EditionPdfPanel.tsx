@@ -8,8 +8,8 @@ import {
   createEditionPdfUploadUrlAction,
   completeEditionPdfUploadAction,
   detachEditionPdfAction,
-  MAX_EDITION_PDF_BYTES,
 } from "@/lib/admin/edition-pdf-actions";
+import { MAX_EDITION_PDF_BYTES } from "@/lib/admin/edition-pdf-constants";
 import { EDITION_PDF_BUCKET } from "@/lib/storage/buckets";
 
 /** Browser-direct upload (the file never passes through a Server Action), then the server verifies the object and records it. */

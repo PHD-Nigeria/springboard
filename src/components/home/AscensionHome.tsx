@@ -60,7 +60,7 @@ export function RecentPosts({ stories }: { stories: Content[] }) {
 /** News Bites: a full-width banner linking to the news section, with the three newest bites underneath. */
 export function NewsBitesBanner({ bites }: { bites: Content[] }) {
   return (
-    <section aria-labelledby="news-bites-title" className="mx-auto max-w-6xl px-gutter py-section-md">
+    <section aria-labelledby="news-bites-title" className="mx-auto max-w-6xl px-gutter py-8">
       <p className="mb-3 font-body text-sm font-medium tracking-[0.2em] text-foreground uppercase">News Bites</p>
       <Link href="/company-news" className="block bg-gradient-to-r from-primary-900 via-primary-700 to-primary-500 px-8 py-10 md:py-14">
         <h2 id="news-bites-title" className="font-display text-4xl font-semibold text-white">News Bites</h2>
@@ -99,7 +99,7 @@ export function PostCard({ content }: { content: Content }) {
 export function MorePosts({ stories }: { stories: Content[] }) {
   if (stories.length === 0) return null;
   return (
-    <section aria-labelledby="more-posts-title" className="mx-auto max-w-6xl px-gutter py-section-md">
+    <section aria-labelledby="more-posts-title" className="mx-auto max-w-6xl px-gutter py-8">
       <div className="mb-6 flex items-baseline justify-between gap-4">
         <h2 id="more-posts-title" className="font-body text-sm font-medium tracking-[0.2em] text-foreground uppercase">More Posts</h2>
         <Link href="/archive" className="font-body text-sm font-medium text-secondary-400 hover:underline">Archive: older editions →</Link>

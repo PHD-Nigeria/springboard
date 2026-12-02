@@ -1,9 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { ShareIdeasButton } from "@/components/layout/ShareIdeasButton";
 
 /** Branded footer — structural UI copy only, not editorial content. */
-export function Footer() {
+export function Footer({ ideasEmail = null }: { ideasEmail?: string | null }) {
   const pathname = usePathname();
   // See Navigation.tsx's identical guard for why: /admin has its own chrome.
   if (pathname?.startsWith("/admin")) return null;
@@ -17,6 +18,9 @@ export function Footer() {
             Springboard is PHD Nigeria&rsquo;s editorial platform — insights, people, and stories from
             across the agency.
           </p>
+          <div className="mt-6">
+            <ShareIdeasButton email={ideasEmail} />
+          </div>
         </div>
       </div>
 

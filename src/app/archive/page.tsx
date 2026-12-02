@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import "@/components/home/home-theme.css";
-import { getPublishedEditions } from "@/lib/content/queries";
+import { getPublishedEditions, getActiveEdition } from "@/lib/content/queries";
 import { MediaFallback } from "@/components/editorial/MediaFallback";
 
 export const metadata: Metadata = { title: "Archive" };
 
 /** Every published edition, newest first. Nothing here is typed in: titles, counts and covers all come from the CMS. */
 export default async function ArchivePage() {
-  const editions = await getPublishedEditions();
+  // The current (latest) edition lives on the home page and the issue page; the Archive is the older editions only, as PDFs.
+  const [allEditions, active] = await Promise.all([getPublishedEditions(), getActiveEdition()]);
+  const editions = allEditions.filter((edition) => edition.slug !== active?.slug);
 
   return (
     <main className="home-theme bg-background text-foreground">
@@ -24,8 +26,8 @@ export default async function ArchivePage() {
                 <div className="group flex h-full flex-col border border-border border-t-[3px] border-t-primary-500 bg-surface">
                 {/* A PDF-only edition (no web stories) has no edition page worth opening, so the card opens its PDF instead. */}
                 <Link
-                  href={edition.storyCount === 0 && edition.pdfUrl ? edition.pdfUrl : `/issues/${edition.slug}`}
-                  {...(edition.storyCount === 0 && edition.pdfUrl ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  href={edition.pdfUrl ? edition.pdfUrl : `/issues/${edition.slug}`}
+                  {...(edition.pdfUrl ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   className="flex flex-1 flex-col"
                 >
                   <div className="relative aspect-[16/9] overflow-hidden bg-surface-raised">

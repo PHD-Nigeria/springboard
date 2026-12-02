@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { PublicNavItem } from "@/lib/content/queries";
-import { ShareIdeasButton } from "@/components/layout/ShareIdeasButton";
 
 /**
  * Restrained editorial header: wordmark, a small set of section links, and
@@ -37,7 +36,7 @@ function Chevron({ open }: { open: boolean }) {
  * divider and Share Your Ideas right. Below that width the compact menu is used (tablets included), so the
  * primary nav is never squeezed or wrapped. The current page gets a restrained lime underline; nothing else is lime.
  */
-export function Navigation({ items, ideasEmail = null }: { items: PublicNavItem[]; ideasEmail?: string | null }) {
+export function Navigation({ items }: { items: PublicNavItem[] }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   // Which top-level group's dropdown/accordion is open (one at a time). Keyed by item id so it survives CMS reordering.
   const [openGroupId, setOpenGroupId] = useState<string | null>(null);
@@ -157,8 +156,6 @@ export function Navigation({ items, ideasEmail = null }: { items: PublicNavItem[
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3 xl:gap-5">
-          <span aria-hidden="true" className="hidden h-6 w-px bg-primary-700 xl:block" />
-          <ShareIdeasButton email={ideasEmail} />
           <button
             ref={toggleRef}
             type="button"

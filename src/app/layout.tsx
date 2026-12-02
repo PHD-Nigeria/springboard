@@ -74,9 +74,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           edition={activeEdition ? { code: activeEdition.code, title: activeEdition.title, slug: activeEdition.slug, months: quarterMonths(activeEdition.code) } : null}
           dateLabel={formatLongDate(new Date())}
         />
-        <Navigation items={navItems} ideasEmail={ideasEmail} />
+        <Navigation items={navItems} />
         <PageTransition>{children}</PageTransition>
-        <Footer />
+        <Footer ideasEmail={ideasEmail} />
       </body>
     </html>
   );

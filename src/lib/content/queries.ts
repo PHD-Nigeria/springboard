@@ -756,6 +756,7 @@ export async function getPublicNavItems(): Promise<PublicNavItem[]> {
   const { data, error } = await supabase
     .from("nav_items")
     .select("id, parent_id, label, href, is_external, open_in_new_tab")
+    .eq("is_visible", true)
     .order("display_order", { ascending: true });
   if (error) throw error;
 
