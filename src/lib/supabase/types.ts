@@ -755,6 +755,7 @@ export type Database = {
           id: string
           is_visible: boolean
           name: string
+          photo_media_id: string | null
           role: string
           updated_at: string
         }
@@ -764,6 +765,7 @@ export type Database = {
           id?: string
           is_visible?: boolean
           name: string
+          photo_media_id?: string | null
           role: string
           updated_at?: string
         }
@@ -773,10 +775,19 @@ export type Database = {
           id?: string
           is_visible?: boolean
           name?: string
+          photo_media_id?: string | null
           role?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "team_members_photo_media_id_fkey"
+            columns: ["photo_media_id"]
+            isOneToOne: false
+            referencedRelation: "media"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       staff: {
         Row: {

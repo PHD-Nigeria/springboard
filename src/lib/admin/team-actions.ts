@@ -27,6 +27,8 @@ function refresh() {
   revalidatePath("/");
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function createTeamMemberAction(input: { name: string; role: string }): Promise<TeamActionResult> {
   const session = await requireAdmin();
   if (!session) return { error: NO_PERMISSION };
@@ -46,14 +48,23 @@ export async function createTeamMemberAction(input: { name: string; role: string
   return { error: null };
 }
 
-export async function updateTeamMemberAction(id: string, input: { name: string; role: string }): Promise<TeamActionResult> {
+export async function updateTeamMemberAction(id: string, input: { name: string; role: string; photoMediaId?: string | null }): Promise<TeamActionResult> {
   const session = await requireAdmin();
   if (!session) return { error: NO_PERMISSION };
   const parsed = validateTeamMember(input);
   if (!parsed.ok) return { error: parsed.error };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("team_members").update({ name: parsed.value.name, role: parsed.value.role }).eq("id", id).select("id");
+  // The photo, if any, must be a PUBLIC Media Library image (a private one would never be shown, and must not be exposed).
+  let photoMediaId: string | null = null;
+  if (input.photoMediaId) {
+    if (!UUID_RE.test(input.photoMediaId)) return { error: "That photo could not be used. Choose another." };
+    const { data: media } = await supabase.from("media").select("id, bucket").eq("id", input.photoMediaId).maybeSingle();
+    if (!media) return { error: "That photo could not be found in the Media Library." };
+    if (media.bucket !== "public") return { error: "That photo is private. Promote it to public in the Media Library first." };
+    photoMediaId = media.id;
+  }
+  const { data, error } = await supabase.from("team_members").update({ name: parsed.value.name, role: parsed.value.role, photo_media_id: photoMediaId }).eq("id", id).select("id");
   if (error) return { error: "The change could not be saved. Try again." };
   if (!data || data.length === 0) return { error: NO_PERMISSION };
   await logAuditEvent(supabase, { actorUserId: session.userId, action: "UPDATE", entityType: "TEAM", entityId: id, metadata: { name: parsed.value.name } });
