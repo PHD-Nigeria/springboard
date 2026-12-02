@@ -31,9 +31,9 @@ export default async function Home() {
   const leadStory = lead ? null : (pickedFeatured ?? recent[0] ?? null);
   const pool = leadStory ? stories.filter((item) => item.id !== leadStory.id) : stories;
 
-  // Short, fixed lists: six in the scrolling Recent Posts, then up to six cards. Nothing is repeated.
-  const recentPosts = pool.slice(0, 6);
-  const morePosts = pool.slice(6, 12);
+  // Short, fixed lists: five in the scrolling Recent Posts, then one row of three cards. Nothing is repeated.
+  const recentPosts = pool.slice(0, 5);
+  const morePosts = pool.slice(5, 8);
 
   return (
     <main className="bg-background text-foreground">
