@@ -420,7 +420,7 @@ export interface AdminMediaRow {
   url: string | null;
 }
 
-export async function listMedia(search?: string, bucket?: "public" | "private", limit = 60): Promise<AdminMediaRow[]> {
+export async function listMedia(search?: string, bucket?: "public" | "private", limit = 500): Promise<AdminMediaRow[]> {
   const supabase = await createClient();
   let query = supabase
     .from("media")
